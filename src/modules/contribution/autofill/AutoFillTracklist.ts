@@ -4,6 +4,13 @@ import { Logger } from "../../../utils/logger";
 
 const log = new Logger("autofill");
 
+const existingCreditsOrRemix = [
+  /\((?:feat\.?|with)\s+[^)]+\)/i,
+  /\bfeaturing\s+.+/i,
+  /\([^)]*\bremix\b[^)]*\)/i,
+  /-\s*.+\bremix\b/i,
+];
+
 function formatTracklist(tracklist: ReleaseTracklist): string {
   if (!tracklist || !tracklist.tracks) {
     return "";
@@ -14,7 +21,11 @@ function formatTracklist(tracklist: ReleaseTracklist): string {
       if (typeof track.title !== "string") return null;
       let title = track.title;
 
-      if (track.features && track.features.length > 0) {
+      if (
+        track.features &&
+        track.features.length > 0 &&
+        !existingCreditsOrRemix.some((pattern) => pattern.test(title))
+      ) {
         const featuresStr = track.features.join(" & ");
         title += ` (feat. ${featuresStr})`;
       }
@@ -100,7 +111,7 @@ export class AutofillTracklist {
       if (!rawInput) throw new Error("Please enter a URL");
 
       status.loading("Fetching metadata...");
-      const data = await provide(rawInput).parseTracklist!();
+      const data = await provide(rawInput).parseTracklist();
 
       log.debug(data);
 

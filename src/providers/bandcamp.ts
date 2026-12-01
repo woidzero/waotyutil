@@ -57,7 +57,9 @@ export class Bandcamp implements MusicProvider {
     );
 
     if (jsonLdScript?.textContent) {
-      const jsonLd = JSON.parse(jsonLdScript.textContent) as BCRelease;
+      const jsonLd = JSON.parse(
+        jsonLdScript.textContent,
+      ) as Bandcamp.JsonLdRelease;
       rawDate =
         jsonLd.datePublished || jsonLd.albumRelease?.[0]?.datePublished || null;
     }
@@ -100,6 +102,42 @@ export class Bandcamp implements MusicProvider {
   }
 
   async parseTracklist(): Promise<ReleaseTracklist> {
-    throw new Error("Bandcamp is not supported. Yet.");
+    const url = await this.getAPIUrl();
+    const response = await gmFetch(url);
+    if (!response) throw new Error("Bandcamp returned an empty response");
+
+    const doc = parser.parseFromString(response, "text/html");
+    const tracklistElement = doc.querySelector("[data-tralbum]");
+    const rawTracklist = tracklistElement?.getAttribute("data-tralbum");
+    if (!rawTracklist) throw new Error("Bandcamp tracklist not found");
+
+    let data: Bandcamp.TracklistData;
+    try {
+      data = JSON.parse(rawTracklist) as Bandcamp.TracklistData;
+    } catch (error) {
+      log.error("unable to parse Bandcamp tracklist", error);
+      throw new Error("Bandcamp tracklist data is invalid");
+    }
+
+    const tracks = data.trackinfo;
+    if (!tracks?.length) throw new Error("Bandcamp tracklist not found");
+
+    const parsedTracks = tracks.flatMap((track, index) =>
+      typeof track.title === "string" && track.title.trim()
+        ? [
+          {
+            position:
+              typeof track.track_num === "number" && track.track_num > 0
+                ? track.track_num
+                : index + 1,
+            title: track.title.trim(),
+            features: [],
+          },
+        ]
+        : [],
+    );
+    if (!parsedTracks.length) throw new Error("Bandcamp tracklist not found");
+
+    return { tracks: parsedTracks };
   }
 }

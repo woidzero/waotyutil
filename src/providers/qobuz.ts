@@ -1,24 +1,10 @@
 import { gmFetch } from "../utils/http";
 import { Logger } from "../utils/logger";
-import { parseMusicPage } from "./page";
+import { parseMusicPage } from "../utils/dom";
 
 const log = new Logger("providers.qobuz");
 const parser = new DOMParser();
 const QOBUZ_APP_ID = "712109809";
-
-interface QobuzAlbum {
-  title?: string;
-  release_type?: string;
-  release_date_original?: string;
-  tracks?: { items?: QobuzTrack[] };
-  status?: string;
-  message?: string;
-}
-
-interface QobuzTrack {
-  title?: string;
-  track_number?: number;
-}
 
 export class Qobuz implements MusicProvider {
   url: string;
@@ -41,7 +27,7 @@ export class Qobuz implements MusicProvider {
     return /^https?:\/\/open\.qobuz\.com\/album\/[^/?#]+/i.test(this.url);
   }
 
-  private async fetchOpenAlbum(): Promise<QobuzAlbum> {
+  private async fetchOpenAlbum(): Promise<Qobuz.Album> {
     const match = this.url.match(
       /^https?:\/\/open\.qobuz\.com\/album\/([^/?#]+)/i,
     );
@@ -56,7 +42,7 @@ export class Qobuz implements MusicProvider {
     });
     if (!response) throw new Error("API returned an empty response");
 
-    const album = JSON.parse(response) as QobuzAlbum;
+    const album = JSON.parse(response) as Qobuz.Album;
     if (album.status === "error")
       throw new Error(`API error: ${album.message || "request failed"}`);
 

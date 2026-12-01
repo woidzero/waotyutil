@@ -87,7 +87,7 @@ export class AppleMusic implements MusicProvider {
 
     if (!res) throw new Error("source returned an empty response");
 
-    const obj = JSON.parse(res) as AMObject;
+    const obj = JSON.parse(res) as AppleMusic.LookupResponse;
     log.info("parsed object:", obj);
 
     if (!obj || !obj.results || obj.results.length == 0)
@@ -133,27 +133,28 @@ export class AppleMusic implements MusicProvider {
 
     if (!res) throw new Error("source returned an empty response");
 
-    const obj = JSON.parse(res);
+    const obj = JSON.parse(res) as AppleMusic.LookupResponse;
     if (!obj || !obj.results || obj.results.length <= 1)
       throw new Error("unable to find tracks in API response");
 
     const rawTracks = obj.results.filter(
-      (item: any) => item.wrapperType === "track",
+      (item) => item.wrapperType === "track",
     );
     const tracks: ReleaseTrack[] = [];
 
-    rawTracks.forEach((trackItem: any, index: number) => {
-      let title = trackItem.trackName || `[untitled]`;
-      const artistName = trackItem.artistName;
-
-      if (!artistName) return [];
-      const parts = artistName.split(/\s*(?:&|,|and)\s+/i);
-
-      // @ts-ignore
-      const features = parts
-        .slice(1)
-        .map((p: string) => p.trim())
-        .filter(Boolean);
+    rawTracks.forEach((trackItem, index) => {
+      const title = trackItem.trackName || `[untitled]`;
+      const hasFeatureCredit =
+        /(?:\(|\[)\s*(?:feat\.?|ft\.?|featuring)\s+[^)\]]+[\])]/i.test(title);
+      const artistName =
+        typeof trackItem.artistName === "string" ? trackItem.artistName : "";
+      const features = hasFeatureCredit
+        ? artistName
+            .split(/\s*(?:&|,|and)\s+/i)
+            .slice(1)
+            .map((artist) => artist.trim())
+            .filter(Boolean)
+        : [];
 
       tracks.push({
         position: index + 1,

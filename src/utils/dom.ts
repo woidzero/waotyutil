@@ -1,12 +1,12 @@
-import { formatDate } from "../utils/date";
+import { formatDate } from "./date";
 
-function getString(value: unknown): string | null {
+export function getString(value: unknown): string | null {
   if (typeof value === "string") return value;
   if (typeof value === "number") return String(value);
   return null;
 }
 
-function readTrackArray(value: unknown): ReleaseTrack[] | null {
+export function readTrackArray(value: unknown): ReleaseTrack[] | null {
   const items = Array.isArray(value)
     ? value
     : value && typeof value === "object"
@@ -43,7 +43,7 @@ function readTrackArray(value: unknown): ReleaseTrack[] | null {
   return tracks.length ? tracks : null;
 }
 
-function findTracks(value: unknown, depth = 0): ReleaseTrack[] | null {
+export function findTracks(value: unknown, depth = 0): ReleaseTrack[] | null {
   if (!value || typeof value !== "object" || depth > 12) return null;
 
   if (Array.isArray(value)) {
@@ -70,7 +70,7 @@ function findTracks(value: unknown, depth = 0): ReleaseTrack[] | null {
   return null;
 }
 
-function findDate(value: unknown, depth = 0): string | null {
+export function findDate(value: unknown, depth = 0): string | null {
   if (!value || typeof value !== "object" || depth > 12) return null;
   if (Array.isArray(value)) {
     for (const item of value) {
@@ -95,7 +95,7 @@ function findDate(value: unknown, depth = 0): string | null {
   return null;
 }
 
-function findStructuredTitle(value: unknown, depth = 0): string | null {
+export function findStructuredTitle(value: unknown, depth = 0): string | null {
   if (!value || typeof value !== "object" || depth > 12) return null;
   if (Array.isArray(value)) {
     for (const item of value) {
@@ -126,7 +126,7 @@ function findStructuredTitle(value: unknown, depth = 0): string | null {
   return null;
 }
 
-function findArtistNames(value: unknown, depth = 0): string[] {
+export function findArtistNames(value: unknown, depth = 0): string[] {
   if (!value || typeof value !== "object" || depth > 12) return [];
   if (Array.isArray(value))
     return value.flatMap((item) => findArtistNames(item, depth + 1));
@@ -156,7 +156,7 @@ function findArtistNames(value: unknown, depth = 0): string[] {
   return names;
 }
 
-function cleanTitle(
+export function cleanTitle(
   rawTitle: string,
   platform: "Qobuz" | "TIDAL",
   artistNames: string[],
@@ -186,12 +186,8 @@ function cleanTitle(
 
 export function parseMusicPage(
   doc: Document,
-  platform: "Qobuz" | "TIDAL",
-): {
-  title: string | null;
-  date: string | null;
-  tracks: ReleaseTrack[] | null;
-} {
+  platform: MusicPageProvider,
+): MusicPageData {
   const rawTitle =
     doc.querySelector('meta[property="og:title"]')?.getAttribute("content") ||
     doc.querySelector('meta[name="twitter:title"]')?.getAttribute("content") ||

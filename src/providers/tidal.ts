@@ -1,6 +1,6 @@
 import { gmFetch } from "../utils/http";
 import { Logger } from "../utils/logger";
-import { parseMusicPage } from "./page";
+import { parseMusicPage } from "../utils/dom";
 
 const log = new Logger("providers.tidal");
 const parser = new DOMParser();

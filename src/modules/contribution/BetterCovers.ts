@@ -104,57 +104,54 @@ export class BetterCovers {
       status.loading("Processing and compressing image...");
       log.debug("downloaded blob size:", blob.size, "type:", blob.type);
 
-      processImage(
+      const compressedBlob = await processImage(
         {
-          maxSize: settings.get("maxSize"),
-          quality: settings.get("quality"),
-          targetBytes: settings.get("targetBytes"),
+          maxSize: settings.get<number>("maxSize"),
+          quality: settings.get<number>("quality"),
+          targetBytes: settings.get<number>("targetBytes") * 1024 * 1024,
         },
         blob,
-        (compressedBlob) => {
-          if (!compressedBlob) throw new Error("image-processor has failed.");
-
-          log.debug(
-            "compression finished. resulting blob size:",
-            compressedBlob.size,
-          );
-
-          const file = new File([compressedBlob], "cover.jpg", {
-            type: "image/jpeg",
-          });
-
-          const oldForm = document.querySelector(".addCoverBox form");
-          const fileInput = oldForm
-            ? oldForm.querySelector('input[type="file"]')
-            : null;
-
-          if (!fileInput) throw new Error("file input element not found.");
-
-          const dataTransfer = new DataTransfer();
-          dataTransfer.items.add(file);
-          (fileInput as HTMLInputElement).files = dataTransfer.files;
-          log.debug("file injected into form file input successfully.");
-
-          if (oldForm) (oldForm as HTMLElement).style.display = "block";
-
-          const previewContainer = document.getElementById(
-            "wau-bettercovers-preview",
-          )!;
-          const previewImg = document.getElementById(
-            "wau-bettercovers-preview-img",
-          ) as HTMLImageElement;
-          const objectUrl = URL.createObjectURL(compressedBlob);
-          previewImg.src = objectUrl;
-          previewContainer.style.display = "block";
-
-          status.success(
-            `Done! Size: ${(file.size / 1024 / 1024).toFixed(2)} MB.`,
-          );
-          log.debug("cover processing success");
-        },
       );
+
+      log.debug(
+        "compression finished. resulting blob size:",
+        compressedBlob.size,
+      );
+
+      const file = new File([compressedBlob], "cover.jpg", {
+        type: "image/jpeg",
+      });
+
+      const oldForm = document.querySelector(".addCoverBox form");
+      const fileInput = oldForm
+        ? oldForm.querySelector('input[type="file"]')
+        : null;
+
+      if (!fileInput) throw new Error("file input element not found.");
+
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      (fileInput as HTMLInputElement).files = dataTransfer.files;
+      log.debug("file injected into form file input successfully.");
+
+      if (oldForm) (oldForm as HTMLElement).style.display = "block";
+
+      const previewContainer = document.getElementById(
+        "wau-bettercovers-preview",
+      )!;
+      const previewImg = document.getElementById(
+        "wau-bettercovers-preview-img",
+      ) as HTMLImageElement;
+      const objectUrl = URL.createObjectURL(compressedBlob);
+      previewImg.src = objectUrl;
+      previewContainer.style.display = "block";
+
+      status.success(
+        `Done! Size: ${(file.size / 1024 / 1024).toFixed(2)} MB.`,
+      );
+      log.debug("cover processing success");
     } catch (error: any) {
-      log.error("network or download error:", error);
+      log.error("cover download or processing failed:", error);
       status.error(error.message || "unknown error.");
       return;
     }

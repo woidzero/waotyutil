@@ -91,6 +91,13 @@
         background: var(--wau-input-bg) !important;
         padding: 8px 10px;
         border-radius: 5px;
+        cursor: default;
+
+        &:hover {
+          .info-circle {
+            opacity: 1;
+          }
+        }
       }
     }
 
@@ -161,7 +168,7 @@
       justify-content: center;
       gap: 10px;
 
-      > * {
+      >* {
         position: relative !important;
         background: transparent !important;
         box-shadow: none !important;
@@ -222,6 +229,19 @@
       &:hover {
         animation: rotation 5s linear infinite;
       }
+    }
+
+    &.info-circle {
+      opacity: 0;
+      transition: opacity 0.2s ease-in-out;
+      font-size: 12px;
+      color: var(--fg-3);
+    }
+
+    &.row-space {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
     }
 
     &.title {
@@ -337,6 +357,7 @@
       }
 
       &[type="range"] {
+
         &::-moz-range-track,
         &::-webkit-slider-runnable-track {
           background: var(--box-invert-1);
@@ -405,6 +426,13 @@ button {
 
 .btx-settings-gear {
   display: none !important;
+}
+
+dialog {
+  &::backdrop {
+    background: black;
+    opacity: 0.3;
+  }
 }
 
 @media screen and (min-width: 0px) and (max-width: 480px) {

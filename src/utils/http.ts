@@ -65,7 +65,7 @@ export async function gmFetchFinalUrl(
 /**
  * rate limited request
  */
-const MIN_REQUEST_INTERVAL_MS = 1100;
+export const MIN_REQUEST_INTERVAL_MS = 1100;
 
 let requestQueue: Promise<void> = Promise.resolve();
 let lastRequestAt = 0;

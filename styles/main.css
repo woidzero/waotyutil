@@ -79,6 +79,10 @@
   background: var(--wau-input-bg) !important;
   padding: 8px 10px;
   border-radius: 5px;
+  cursor: default;
+}
+.wau.ui.window label:hover .info-circle {
+  opacity: 1;
 }
 .wau.ui.form {
   display: flex;
@@ -193,6 +197,17 @@
 }
 .wau.ui.info-box:hover {
   animation: rotation 5s linear infinite;
+}
+.wau.ui.info-circle {
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+  font-size: 12px;
+  color: var(--fg-3);
+}
+.wau.ui.row-space {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
 }
 .wau.ui.title {
   color: var(--fg-1);
@@ -351,6 +366,11 @@ button {
 
 .btx-settings-gear {
   display: none !important;
+}
+
+dialog::backdrop {
+  background: black;
+  opacity: 0.3;
 }
 
 @media screen and (min-width: 0px) and (max-width: 480px) {

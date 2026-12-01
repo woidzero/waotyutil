@@ -1,5 +1,50 @@
 const types = ["Album", "EP", "Single", "Compilation"];
 
+export function extractHydrationJSON(scriptText: string | null): string | null {
+  if (!scriptText) return null;
+
+  const assignmentIndex = scriptText.indexOf("window.__sc_hydration");
+  if (assignmentIndex < 0) return null;
+
+  const valueStart = scriptText.indexOf(
+    "=",
+    assignmentIndex + "window.__sc_hydration".length,
+  );
+  if (valueStart < 0) return null;
+
+  let start = valueStart + 1;
+  while (/\s/.test(scriptText[start] || "")) start++;
+  if (scriptText[start] !== "[" && scriptText[start] !== "{") return null;
+
+  const closers: string[] = [];
+  let inString = false;
+  let escaped = false;
+
+  for (let index = start; index < scriptText.length; index++) {
+    const character = scriptText[index];
+
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (character === "\\") escaped = true;
+      else if (character === '"') inString = false;
+      continue;
+    }
+
+    if (character === '"') {
+      inString = true;
+    } else if (character === "[") {
+      closers.push("]");
+    } else if (character === "{") {
+      closers.push("}");
+    } else if (character === "]" || character === "}") {
+      if (closers.pop() !== character) return null;
+      if (!closers.length) return scriptText.slice(start, index + 1);
+    }
+  }
+
+  return null;
+}
+
 export function extractReleaseInfoAM(
   html: string,
 ): Record<string, number> | null {

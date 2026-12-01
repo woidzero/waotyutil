@@ -45,55 +45,6 @@ interface ConfigModel {
   modules: Record<string, Module>;
 }
 
-type ProviderKey =
-  | "apple-music"
-  | "bandcamp"
-  | "deezer"
-  | "discogs"
-  | "musicbrainz"
-  | "qobuz"
-  | "soundcloud"
-  | "spotify"
-  | "tidal";
-
-interface ProviderService {
-  parse: (url: string, status: HTMLElement) => Promise<void> | void;
-}
-
-interface ProviderConfig {
-  name: string;
-  pattern: RegExp;
-  service: ProviderService;
-}
-
-interface AMRelease {
-  collectionName: string;
-  releaseDate?: string;
-  collectionType?: string;
-  trackCount?: number;
-}
-
-interface AMObject {
-  results?: AMRelease[];
-}
-
-interface BCRelease {
-  datePublished?: string;
-  albumRelease?: { datePublished?: string }[];
-  [key: string]: unknown;
-}
-
-interface MusicProvider {
-  url: string;
-  pattern: RegExp;
-
-  canHandle(): boolean;
-  getAPIUrl?(): Promise<string>;
-
-  parseData(): Promise<ReleaseData>;
-  parseTracklist?(): Promise<ReleaseTracklist>;
-}
-
 type SettingFieldType = "text" | "number" | "slider" | "boolean";
 
 interface SettingField {

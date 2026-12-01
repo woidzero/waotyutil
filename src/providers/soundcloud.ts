@@ -1,6 +1,7 @@
 import { formatDate } from "../utils/date";
 import { gmFetch } from "../utils/http";
 import { Logger } from "../utils/logger";
+import { extractHydrationJSON } from "../utils/misc";
 
 const log = new Logger("providers.soundcloud");
 const dom = new DOMParser();
@@ -110,6 +111,47 @@ export class SoundCloud implements MusicProvider {
   }
 
   async parseTracklist(): Promise<ReleaseTracklist> {
-    throw new Error("SoundCloud is not supported. Yet.");
+    const url = await this.getAPIUrl();
+    const response = await gmFetch(url);
+    if (!response) throw new Error("SoundCloud returned an empty response");
+
+    const doc = dom.parseFromString(response, "text/html");
+    const hydrationScript = [...doc.querySelectorAll("script")].find((script) =>
+      script.textContent?.includes("window.__sc_hydration"),
+    );
+    const hydrationText = extractHydrationJSON(
+      hydrationScript?.textContent || null,
+    );
+    if (!hydrationText) throw new Error("SoundCloud tracklist not found");
+
+    let hydration: SoundCloud.Hydration[];
+    try {
+      hydration = JSON.parse(hydrationText) as SoundCloud.Hydration[];
+    } catch (error) {
+      log.error("unable to parse SoundCloud tracklist", error);
+      throw new Error("SoundCloud tracklist data is invalid", { cause: error });
+    }
+
+    const playlist = hydration.find(
+      (item) => item.hydratable === "playlist",
+    )?.data;
+    const sound = hydration.find((item) => item.hydratable === "sound")?.data;
+    const rawTracks =
+      playlist?.tracks ||
+      (sound?.title ? [sound] : playlist?.title ? [playlist] : []);
+    const tracks = rawTracks.flatMap((track, index) =>
+      typeof track.title === "string" && track.title.trim()
+        ? [
+          {
+            position: track.trackNumber || track.track_number || index + 1,
+            title: track.title.trim(),
+            features: [],
+          },
+        ]
+        : [],
+    );
+    if (!tracks.length) throw new Error("SoundCloud tracklist not found");
+
+    return { tracks };
   }
 }

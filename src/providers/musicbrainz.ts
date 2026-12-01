@@ -1,29 +1,9 @@
 import { formatDate } from "../utils/date";
-import { gmFetch } from "../utils/http";
+import { gmFetch, MIN_REQUEST_INTERVAL_MS, waitForRequestSlot } from "../utils/http";
 import { Logger } from "../utils/logger";
 import { sleep } from "../utils/misc";
 
 const log = new Logger("providers.musicbrainz");
-const MIN_REQUEST_INTERVAL_MS = 1100;
-
-let requestQueue: Promise<void> = Promise.resolve();
-let lastRequestAt = 0;
-
-function waitForRequestSlot(): Promise<void> {
-  const scheduled = requestQueue.then(async () => {
-    const delay = Math.max(
-      0,
-      MIN_REQUEST_INTERVAL_MS - (Date.now() - lastRequestAt),
-    );
-    if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
-    lastRequestAt = Date.now();
-  });
-  requestQueue = scheduled.then(
-    () => undefined,
-    () => undefined,
-  );
-  return scheduled;
-}
 
 export class MusicBrainz implements MusicProvider {
   url: string;

@@ -4,20 +4,6 @@ import { Logger } from "../utils/logger";
 
 const log = new Logger("providers.discogs");
 
-interface DiscogsTrack {
-  type_?: string;
-  title?: string;
-  position?: string;
-  artists?: { name?: string }[];
-}
-
-interface DiscogsRelease {
-  title?: string;
-  released?: string;
-  formats?: { name?: string; descriptions?: string[] }[];
-  tracklist?: DiscogsTrack[];
-}
-
 export class Discogs implements MusicProvider {
   url: string;
   pattern: RegExp =
@@ -40,7 +26,7 @@ export class Discogs implements MusicProvider {
     return `https://api.discogs.com/${entity}/${match[2]}`;
   }
 
-  private async fetchRelease(): Promise<DiscogsRelease> {
+  private async fetchRelease(): Promise<Discogs.Release> {
     const url = await this.getAPIUrl();
     log.debug("fetching:", url);
 
@@ -52,10 +38,10 @@ export class Discogs implements MusicProvider {
     });
     if (!response) throw new Error("Discogs returned an empty response");
 
-    return JSON.parse(response) as DiscogsRelease;
+    return JSON.parse(response) as Discogs.Release;
   }
 
-  private getType(release: DiscogsRelease): string {
+  private getType(release: Discogs.Release): string {
     const formatInfo = (release.formats || [])
       .flatMap((format) => [format.name, ...(format.descriptions || [])])
       .filter(Boolean)
