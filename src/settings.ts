@@ -5,6 +5,29 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+interface UserScriptStorage {
+  getValue(key: string): unknown;
+  setValue(key: string, value: string): void;
+}
+
+function getUserScriptStorage(): UserScriptStorage | null {
+  const scriptWindow = window as Window & {
+    GM_getValue?: (key: string) => unknown;
+    GM_setValue?: (key: string, value: string) => void;
+  };
+  if (
+    typeof scriptWindow.GM_getValue !== "function" ||
+    typeof scriptWindow.GM_setValue !== "function"
+  ) {
+    return null;
+  }
+
+  return {
+    getValue: (key) => scriptWindow.GM_getValue!(key),
+    setValue: (key, value) => scriptWindow.GM_setValue!(key, value),
+  };
+}
+
 export class SettingsManager {
   private config: ConfigModel;
   private values: Record<string, any> = {};
@@ -17,18 +40,47 @@ export class SettingsManager {
 
   private load(): void {
     let saved: Record<string, any> = {};
+    let raw: string | null = null;
+    const userScriptStorage = getUserScriptStorage();
+
+    if (userScriptStorage) {
+      try {
+        const stored = userScriptStorage.getValue(this.config.storageKey);
+        if (typeof stored === "string") raw = stored;
+      } catch (e) {
+        log.warn("failed to read userscript settings storage:", e);
+      }
+    }
+
     try {
-      const raw = localStorage.getItem(this.config.storageKey);
-      if (raw) {
+      if (raw === null) raw = localStorage.getItem(this.config.storageKey);
+    } catch (e) {
+      log.error("failed to read local settings storage:", e);
+    }
+
+    if (raw) {
+      try {
         const parsed: unknown = JSON.parse(raw);
         if (isRecord(parsed)) {
           saved = parsed;
         } else {
           log.warn("stored settings are not an object; using defaults");
         }
+      } catch (e) {
+        log.error("failed to parse stored settings:", e);
       }
-    } catch (e) {
-      log.error("failed to load settings:", e);
+    }
+
+    if (userScriptStorage && raw !== null) {
+      try {
+        const stored = userScriptStorage.getValue(this.config.storageKey);
+        if (stored === undefined || stored === null) {
+          userScriptStorage.setValue(this.config.storageKey, raw);
+          log.info("migrated settings to userscript storage");
+        }
+      } catch (e) {
+        log.warn("failed to migrate settings to userscript storage:", e);
+      }
     }
 
     for (const [moduleKey, mod] of Object.entries(this.config.modules)) {
@@ -44,19 +96,34 @@ export class SettingsManager {
     }
   }
 
-  private save(): void {
+  private save(): boolean {
+    const modules = Object.fromEntries(
+      Object.entries(this.config.modules).map(([key, mod]) => [
+        key,
+        { open: mod.open === true },
+      ]),
+    );
+    const saved = { ...this.values, modules };
+    const serialized = JSON.stringify(saved);
+    const userScriptStorage = getUserScriptStorage();
+
+    if (userScriptStorage) {
+      try {
+        userScriptStorage.setValue(this.config.storageKey, serialized);
+        log.info("settings saved");
+        return true;
+      } catch (e) {
+        log.warn("failed to save settings to userscript storage:", e);
+      }
+    }
+
     try {
-      const modules = Object.fromEntries(
-        Object.entries(this.config.modules).map(([key, mod]) => [
-          key,
-          { open: mod.open === true },
-        ]),
-      );
-      const saved = { ...this.values, modules };
-      localStorage.setItem(this.config.storageKey, JSON.stringify(saved));
-      log.info("settings saved:", this.values);
+      localStorage.setItem(this.config.storageKey, serialized);
+      log.info("settings saved");
+      return true;
     } catch (e) {
       log.error("failed to save settings:", e);
+      return false;
     }
   }
 
@@ -102,7 +169,7 @@ export class SettingsManager {
     } else if (field.dataType === "number" || field.dataType === "resolution") {
       inputType = "number";
     } else if (field.dataType === "secret") {
-      inputType = "text";
+      inputType = "password";
     }
 
     const minAttr = field.min !== undefined ? `min="${field.min}"` : "";
@@ -243,7 +310,12 @@ export class SettingsManager {
         }
       }
 
-      this.save();
+      if (!this.save()) {
+        window.alert(
+          "Settings could not be saved. Check browser storage availability and try again.",
+        );
+        return;
+      }
       this.close();
     });
 
@@ -289,14 +361,26 @@ export class SettingsManager {
     button.setAttribute("aria-haspopup", "dialog");
     button.addEventListener("click", () => this.open());
 
-    const btxHome = document.querySelector("#btx-home-button");
+    let btxHome = document.querySelector<HTMLElement>("#btx-home-button");
+
     const addonsButtons = document.createElement("div");
     addonsButtons.className = "wau ui addons-buttons-wrapper";
 
-    if (btxHome) addonsButtons.append(btxHome);
-
     addonsButtons.prepend(button);
     document.body.append(addonsButtons);
+
+    const observer = new MutationObserver(() => {
+      if (!addonsButtons.isConnected) document.body.append(addonsButtons);
+      if (button.parentElement !== addonsButtons) addonsButtons.prepend(button);
+
+      const currentBtxHome =
+        document.querySelector<HTMLElement>("#btx-home-button");
+      if (currentBtxHome) btxHome = currentBtxHome;
+      if (btxHome && btxHome.parentElement !== addonsButtons) {
+        addonsButtons.append(btxHome);
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 }
 

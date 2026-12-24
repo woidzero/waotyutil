@@ -1,11 +1,13 @@
 // ==UserScript==
 // @name         waotyutil
 // @namespace    woid.im
-// @version      2.0.0
+// @version      2.0.1
 // @description  Quick add new release from Apple Music, SoundCloud, Spotify, and Bandcamp + other useful features for website contributors.
 // @author       woidzero
 // @match        https://*.albumoftheyear.org/*
 // @grant        GM_xmlhttpRequest
+// @grant        GM_getValue
+// @grant        GM_setValue
 // @grant        unsafeWindow
 // @homepageURL  https://github.com/woidzero/waotyutil/
 // @updateURL    https://github.com/woidzero/waotyutil/raw/refs/heads/master/dist/waotyutil.user.js
@@ -28,6 +30,10 @@
 
   if (typeof GM_xmlhttpRequest !== "undefined")
     unsafeWindow.GM_xmlhttpRequest = GM_xmlhttpRequest;
+  if (typeof GM_getValue !== "undefined")
+    unsafeWindow.GM_getValue = GM_getValue;
+  if (typeof GM_setValue !== "undefined")
+    unsafeWindow.GM_setValue = GM_setValue;
 
   function ready(cb) {
     if (document.head) return cb(document.head);

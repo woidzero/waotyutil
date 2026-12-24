@@ -114,19 +114,47 @@ export const Config: ConfigModel = {
       name: "API",
       description: "no description",
       options: {
+        discogsAPI: {
+          name: "Discogs API",
+          description: "Discogs API credentials.",
+          fields: {
+            discogs_token: {
+              name: "API Token",
+              description: "Discogs API personal access token",
+              url: "https://www.discogs.com/settings/developers",
+              type: "input",
+              dataType: "secret",
+              value: null,
+            },
+            discogs_consumer_key: {
+              name: "Consumer Key",
+              description: "Discogs application consumer key",
+              type: "input",
+              dataType: "secret",
+              value: null,
+            },
+            discogs_consumer_secret: {
+              name: "Consumer Secret",
+              description: "Discogs application consumer secret",
+              type: "input",
+              dataType: "secret",
+              value: null,
+            },
+          },
+        },
         spotifyAPI: {
           name: "Spotify API",
           description: "Spotify API credentials.",
           fields: {
             spotify_client_id: {
-              name: "Spotify Client ID",
+              name: "Client ID",
               description: "Spotify API Client ID",
               type: "input",
               dataType: "secret",
               value: null,
             },
             spotify_client_secret: {
-              name: "Spotify Client Secret",
+              name: "Client Secret",
               description: "Spotify API Client Secret",
               type: "input",
               dataType: "secret",

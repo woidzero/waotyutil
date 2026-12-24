@@ -3,6 +3,7 @@ import { Bandcamp } from "./providers/bandcamp";
 import { Deezer } from "./providers/deezer";
 import { Discogs } from "./providers/discogs";
 import { MusicBrainz } from "./providers/musicbrainz";
+import { MetalArchives } from "./providers/metalArchives";
 import { Qobuz } from "./providers/qobuz";
 import { SoundCloud } from "./providers/soundcloud";
 import { Spotify } from "./providers/spotify";
@@ -20,6 +21,7 @@ export function provide(input: string): MusicProvider {
     Spotify: new Spotify(url),
     Deezer: new Deezer(url),
     Discogs: new Discogs(url),
+    "Metal Archives": new MetalArchives(url),
     MusicBrainz: new MusicBrainz(url),
     Qobuz: new Qobuz(url),
     TIDAL: new Tidal(url),

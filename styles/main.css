@@ -1,33 +1,33 @@
 @charset "UTF-8";
 :root {
-  --accent: #fb384b;
-  --accent-dim: #ff485a9a;
-  --accent-dim-2: #ff001925;
-  --box-1: rgba(0, 0, 0, 0.2);
-  --box-2: rgba(0, 0, 0, 0.4);
-  --box-invert-1: rgba(255, 255, 255, 0.1);
-  --box-invert-2: rgba(255, 255, 255, 0.2);
-  --box-invert-3: rgba(255, 255, 255, 0.4);
-  --fg: black;
-  --fg-1: white;
-  --fg-2: rgb(255, 203, 203);
-  --fg-3: rgba(255, 255, 255, 0.3);
-  --fg-4: rgba(255, 255, 255, 0.5);
-  --fg-5: black;
-  --fg-6: rgba(255, 255, 255, 0.7);
-  --status-loading: #c9c9c9;
-  --status-success: #4bf14b;
-  --status-error: #fa4f4f;
-  --status-warn: #f7ce48;
-  --wau-button-primary-fg: var(--fg-1);
-  --wau-button-primary-bg: var(--accent);
-  --wau-button-primary-bg-hover: var(--accent-dim);
-  --wau-button-secondary-fg: var(--fg);
+  --wau-accent: #fb384b;
+  --wau-accent-dim: #ff485a9a;
+  --wau-accent-dim-2: #ff001925;
+  --wau-box-1: rgba(0, 0, 0, 0.2);
+  --wau-box-2: rgba(0, 0, 0, 0.4);
+  --wau-box-invert-1: rgba(255, 255, 255, 0.1);
+  --wau-box-invert-2: rgba(255, 255, 255, 0.2);
+  --wau-box-invert-3: rgba(255, 255, 255, 0.4);
+  --wau-fg: black;
+  --wau-fg-1: white;
+  --wau-fg-2: rgb(255, 203, 203);
+  --wau-fg-3: rgba(255, 255, 255, 0.3);
+  --wau-fg-4: rgba(255, 255, 255, 0.5);
+  --wau-fg-5: black;
+  --wau-fg-6: rgba(255, 255, 255, 0.7);
+  --wau-status-loading: #c9c9c9;
+  --wau-status-success: #4bf14b;
+  --wau-status-error: #fa4f4f;
+  --wau-status-warn: #f7ce48;
+  --wau-button-primary-fg: var(--wau-fg-1);
+  --wau-button-primary-bg: var(--wau-accent);
+  --wau-button-primary-bg-hover: var(--wau-accent-dim);
+  --wau-button-secondary-fg: var(--wau-fg);
   --wau-button-secondary-bg: white;
   --wau-button-secondary-bg-hover: #cfcfcf;
-  --wau-input-bg: var(--box-invert-1);
-  --wau-input-bg-focus: var(--box-invert-2);
-  --wau-input-fg: var(--fg-1);
+  --wau-input-bg: var(--wau-box-invert-1);
+  --wau-input-bg-focus: var(--wau-box-invert-2);
+  --wau-input-fg: var(--wau-fg-1);
 }
 
 @keyframes rotation {
@@ -45,10 +45,10 @@
   display: flex;
   flex-direction: column;
   padding: 12px;
-  background: var(--accent-dim-2);
+  background: var(--wau-accent-dim-2);
   border-radius: 8px;
-  border: 1px dashed var(--accent-dim);
-  color: var(--fg-1);
+  border: 1px dashed var(--wau-accent-dim);
+  color: var(--wau-fg-1);
   margin-bottom: 15px;
 }
 .wau.ui.status {
@@ -59,8 +59,8 @@
   display: flex;
   flex-direction: column;
   backdrop-filter: blur(50px);
-  background-color: var(--box-2);
-  color: var(--fg-2);
+  background-color: var(--wau-box-2);
+  color: var(--wau-fg-2);
   border-radius: 20px;
   padding: 15px;
   border: 0;
@@ -75,7 +75,7 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  color: var(--fg-6);
+  color: var(--wau-fg-6);
   background: var(--wau-input-bg) !important;
   padding: 8px 10px;
   border-radius: 5px;
@@ -94,7 +94,7 @@
   margin: 0;
   padding: 0;
   font-size: 0.8rem;
-  color: var(--fg-3);
+  color: var(--wau-fg-3);
 }
 .wau.ui.column, .wau.ui.sub-column {
   display: flex;
@@ -109,7 +109,7 @@
   content: "▷";
   font-size: 10px;
   margin-right: 3px;
-  color: var(--fg-3) !important;
+  color: var(--wau-fg-3) !important;
 }
 .wau.ui details[open] {
   margin-bottom: 12px;
@@ -139,7 +139,11 @@
   flex-direction: row-reverse;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  background-color: rgba(0, 0, 0, 0.12);
+  padding: 10px;
+  border-radius: 12px;
+  gap: 12px;
+  animation: fadeIn 0.3s ease-in-out both;
 }
 .wau.ui.addons-buttons-wrapper > * {
   position: relative !important;
@@ -149,18 +153,22 @@
   margin: 0 !important;
 }
 .wau.ui.addons-buttons-wrapper #btx-home-button {
-  width: -moz-fit-content !important;
-  width: fit-content !important;
-  height: -moz-fit-content !important;
-  height: fit-content !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0 !important;
   min-height: 0 !important;
-  color: var(--btx-accent);
   transform: none !important;
+  height: 25px !important;
+  width: 25px !important;
 }
 .wau.ui.addons-buttons-wrapper #btx-home-button svg {
+  color: var(--btx-accent);
+  stroke: var(--btx-accent);
+  stroke-width: 1px;
   width: 25px;
   height: 25px;
+  margin-top: -3px;
 }
 .wau.ui.button-settings {
   display: flex;
@@ -172,19 +180,22 @@
   height: 25px;
   width: 25px;
   margin-left: 15px;
+  outline: 0;
+  padding: 0;
+  border: 0;
 }
 .wau.ui.button-settings svg {
   display: inline-flex;
-  fill: var(--accent);
+  fill: var(--wau-accent);
   transition: 0.3s fill ease-in-out;
 }
 .wau.ui.button-settings span {
   display: none;
-  color: var(--fg-2);
+  color: var(--wau-fg-2);
   font-size: 1.2rem;
 }
 .wau.ui.button-settings:hover svg {
-  fill: var(--accent-dim);
+  fill: var(--wau-accent-dim);
 }
 .wau.ui.info-box {
   background: transparent !important;
@@ -202,7 +213,7 @@
   opacity: 0;
   transition: opacity 0.2s ease-in-out;
   font-size: 12px;
-  color: var(--fg-3);
+  color: var(--wau-fg-3);
 }
 .wau.ui.row-space {
   display: flex;
@@ -210,7 +221,7 @@
   justify-content: space-between;
 }
 .wau.ui.title {
-  color: var(--fg-1);
+  color: var(--wau-fg-1);
   font-size: 1.3rem;
   font-weight: bold;
 }
@@ -238,12 +249,12 @@
   font-weight: normal;
   letter-spacing: normal;
   font-size: 11px;
-  color: var(--fg-4);
+  color: var(--wau-fg-4);
   margin-top: 5px;
 }
 .wau.ui.heading span {
   font-weight: bold;
-  color: var(--fg-1);
+  color: var(--wau-fg-1);
   text-transform: uppercase;
   letter-spacing: 1.2px;
   font-size: 15px;
@@ -254,7 +265,7 @@
 .wau.ui.heading svg {
   width: 17px;
   height: 17px;
-  fill: var(--fg-1);
+  fill: var(--wau-fg-1);
 }
 .wau.ui.button {
   display: flex;
@@ -268,7 +279,7 @@
   font-weight: bold;
   border: 0;
   background: transparent !important;
-  color: var(--fg-1) !important;
+  color: var(--wau-fg-1) !important;
 }
 .wau.ui.button.primary {
   background: var(--wau-button-primary-bg) !important;
@@ -286,8 +297,8 @@
 }
 .wau.ui.input {
   transition: 0.3s ease-in-out background;
-  background: var(--box-1) !important;
-  color: var(--fg-1) !important;
+  background: var(--wau-box-1) !important;
+  color: var(--wau-fg-1) !important;
   border-radius: 8px !important;
   outline: 0 !important;
   border: 0 !important;
@@ -305,12 +316,12 @@
   margin: 0;
 }
 .wau.ui.input[type=range]::-moz-range-track, .wau.ui.input[type=range]::-webkit-slider-runnable-track {
-  background: var(--box-invert-1);
+  background: var(--wau-box-invert-1);
 }
 .wau.ui.input[type=range]::-webkit-slider-thumb, .wau.ui.input[type=range]::-moz-range-thumb {
   -webkit-appearance: none;
   appearance: none;
-  background: var(--accent);
+  background: var(--wau-accent);
   border-radius: 100%;
   aspect-ratio: 1/1;
   border: 0;
@@ -320,13 +331,13 @@
   outline: none;
 }
 .wau.ui.input::-moz-placeholder {
-  color: var(--fg-3) !important;
+  color: var(--wau-fg-3) !important;
 }
 .wau.ui.input::placeholder {
-  color: var(--fg-3) !important;
+  color: var(--wau-fg-3) !important;
 }
 .wau.ui.input:hover, .wau.ui.input:focus {
-  background: var(--box-2) !important;
+  background: var(--wau-box-2) !important;
 }
 
 #header {
@@ -403,8 +414,8 @@ dialog::backdrop {
     margin: 15px 0 !important;
     width: 100% !important;
     height: 50px;
-    border: 1px solid var(--accent);
-    background: var(--accent-dim-2);
+    border: 1px solid var(--wau-accent);
+    background: var(--wau-accent-dim-2);
     border-radius: 12px;
   }
   #nav[style$="k;"] #content .wau.ui.button-settings span {
@@ -413,5 +424,20 @@ dialog::backdrop {
   #nav[style$="k;"] #content .wau.ui.button-settings svg {
     height: 25px;
     width: 25px;
+  }
+}
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wau.ui.addons-buttons-wrapper {
+    animation: none;
   }
 }

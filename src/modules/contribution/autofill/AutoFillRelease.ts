@@ -107,7 +107,7 @@ export class AutofillRelease {
           <span>auto-fill</span>
       </div>
       <div class="wau ui row">
-          <input type="text" id="wau-autofill-input" class="wau ui input" placeholder="Paste a link from Apple Music, Bandcamp, Deezer, Discogs, MusicBrainz, Qobuz, SoundCloud, Spotify, or TIDAL...">
+          <input type="text" id="wau-autofill-input" class="wau ui input" placeholder="Paste a link from Apple Music, Bandcamp, Deezer, Discogs, Metal Archives, MusicBrainz, Qobuz, SoundCloud, Spotify, or TIDAL...">
           <button type="button" id="wau-autofill-btn" class="wau ui button primary">Fill</button>
       </div>
       <div id="wau-autofill-status" class="wau ui status"></div>

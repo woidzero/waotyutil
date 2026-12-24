@@ -150,6 +150,7 @@ type ProviderKey =
   | "bandcamp"
   | "deezer"
   | "discogs"
+  | "metal-archives"
   | "musicbrainz"
   | "qobuz"
   | "soundcloud"

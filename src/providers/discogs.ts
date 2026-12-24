@@ -1,6 +1,12 @@
 import { formatDate } from "../utils/date";
-import { gmFetch } from "../utils/http";
+import { settings } from "../settings";
+import {
+  gmFetch,
+  MIN_REQUEST_INTERVAL_MS,
+  waitForRequestSlot,
+} from "../utils/http";
 import { Logger } from "../utils/logger";
+import { sleep } from "../utils/misc";
 
 const log = new Logger("providers.discogs");
 
@@ -30,12 +36,58 @@ export class Discogs implements MusicProvider {
     const url = await this.getAPIUrl();
     log.debug("fetching:", url);
 
-    const response = await gmFetch(url, {
-      headers: {
-        Accept: "application/vnd.discogs.v2.discogs+json",
-        "User-Agent": "waotyutil/1.2.0",
-      },
-    });
+    const token = settings.get<string>("discogs_token")?.trim();
+    const consumerKey = settings
+      .get<string>("discogs_consumer_key")
+      ?.trim();
+    const consumerSecret = settings
+      .get<string>("discogs_consumer_secret")
+      ?.trim();
+
+    let authorization: string | undefined;
+    if (token) {
+      authorization = `Discogs token=${token}`;
+    } else if (consumerKey && consumerSecret) {
+      authorization = `Discogs key=${consumerKey}, secret=${consumerSecret}`;
+    } else {
+      throw new Error(
+        "Discogs credentials are required. Add an API token or consumer key and secret in waotyutil settings under API > Discogs API.",
+      );
+    }
+
+    let response: string;
+    for (let attempt = 0; ; attempt++) {
+      await waitForRequestSlot();
+      try {
+        response = await gmFetch(url, {
+          headers: {
+            Accept: "application/vnd.discogs.v2.discogs+json",
+            Authorization: authorization,
+            "User-Agent": "waotyutil/1.2.3",
+          },
+        });
+        break;
+      } catch (error) {
+        const isRetryable =
+          error instanceof Error &&
+          /HTTP Error (?:429|503)\b/.test(error.message);
+        if (!isRetryable || attempt >= 2) {
+          if (error instanceof Error && /HTTP Error (?:401|403)\b/.test(error.message)) {
+            throw new Error(
+              "Discogs rejected the credentials. Check the API token or consumer key and secret in waotyutil settings under API > Discogs API.",
+            );
+          }
+          throw error;
+        }
+
+        const retryDelay = MIN_REQUEST_INTERVAL_MS * (attempt + 1);
+        log.warn(
+          `returned a temporary error; retrying in ${retryDelay}ms`,
+          error,
+        );
+        await sleep(retryDelay);
+      }
+    }
     if (!response) throw new Error("Discogs returned an empty response");
 
     return JSON.parse(response) as Discogs.Release;

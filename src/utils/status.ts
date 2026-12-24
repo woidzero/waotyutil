@@ -24,19 +24,19 @@ export class StatusManager {
   }
 
   loading(text = "Loading...") {
-    this.render(text, "var(--status-loading)", "🕛");
+    this.render(text, "var(--wau-status-loading)", "🕛");
   }
 
   success(text = "Done!") {
-    this.render(text, "var(--status-success)", "✅");
+    this.render(text, "var(--wau-status-success)", "✅");
   }
 
   error(text: string) {
-    this.render(text, "var(--status-error)", "❌");
+    this.render(text, "var(--wau-status-error)", "❌");
   }
 
   warn(text: string) {
-    this.render(text, "var(--status-warn)", "⚠️");
+    this.render(text, "var(--wau-status-warn)", "⚠️");
   }
 
   clear() {

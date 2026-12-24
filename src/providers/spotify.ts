@@ -1,5 +1,6 @@
 import { Logger } from "../utils/logger";
 import { gmFetch } from "../utils/http";
+import { fixEncoding } from "../utils/misc";
 
 const log = new Logger("providers.spotify");
 const parser = new DOMParser();
@@ -78,7 +79,7 @@ export class Spotify implements MusicProvider {
     if (!res) throw new Error("source returned an empty response");
 
     const data = JSON.parse(res);
-    const rawTitle = data.title?.trim();
+    const rawTitle = fixEncoding(data.title?.trim() || "");
     if (!rawTitle) throw new Error("title not found in response");
 
     let type = null;
@@ -113,7 +114,7 @@ export class Spotify implements MusicProvider {
         row.querySelector('a[href*="/track/"]')?.textContent?.trim() ||
         row.querySelector('[dir="auto"]')?.textContent?.trim();
       return title
-        ? [{ position: index + 1, title, features: [] }]
+        ? [{ position: index + 1, title: fixEncoding(title), features: [] }]
         : [];
     });
     if (renderedTracks.length) return { tracks: renderedTracks };
@@ -128,19 +129,19 @@ export class Spotify implements MusicProvider {
         const tracks = findTracks(JSON.parse(script.textContent || ""));
         if (tracks?.length) {
           const parsedTracks = tracks.flatMap((track, index) => {
-            const title = track.name || track.title;
+            const title = fixEncoding(track.name || track.title || "");
             return title
               ? [
-                  {
-                    position:
-                      track.track_number ||
-                      track.trackNumber ||
-                      track.position ||
-                      index + 1,
-                    title,
-                    features: [],
-                  },
-                ]
+                {
+                  position:
+                    track.track_number ||
+                    track.trackNumber ||
+                    track.position ||
+                    index + 1,
+                  title,
+                  features: [],
+                },
+              ]
               : [];
           });
           if (parsedTracks.length) return { tracks: parsedTracks };
