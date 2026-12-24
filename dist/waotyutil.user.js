@@ -28,12 +28,17 @@
     ? HOST + `main.js?ts=${Date.now()}`
     : HOST + "main.js";
 
-  if (typeof GM_xmlhttpRequest !== "undefined")
+  if (typeof GM_xmlhttpRequest !== "undefined") {
     unsafeWindow.GM_xmlhttpRequest = GM_xmlhttpRequest;
-  if (typeof GM_getValue !== "undefined")
+  }
+
+  if (typeof GM_getValue !== "undefined") {
     unsafeWindow.GM_getValue = GM_getValue;
-  if (typeof GM_setValue !== "undefined")
+  }
+
+  if (typeof GM_setValue !== "undefined") {
     unsafeWindow.GM_setValue = GM_setValue;
+  }
 
   function ready(cb) {
     if (document.head) return cb(document.head);
