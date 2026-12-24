@@ -20,6 +20,8 @@ const userscriptHeader = `// ==UserScript==
 // @author       ${packageJson.author}
 // @match        https://*.albumoftheyear.org/*
 // @grant        GM_xmlhttpRequest
+// @grant        GM_getValue
+// @grant        GM_setValue
 // @grant        unsafeWindow
 // @homepageURL  ${packageJson.homepage}
 // @updateURL    ${packageJson.updateUrl}

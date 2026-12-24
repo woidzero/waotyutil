@@ -6,13 +6,13 @@
 
 </br>
 
-Quick add new releases from Apple Music, Bandcamp, Deezer, Discogs, MusicBrainz, Qobuz, SoundCloud, Spotify, and TIDAL + other useful features for <a href="https://aoty.org">aoty.org</a> contributors.
+Quick add new releases from Apple Music, Bandcamp, Deezer, Discogs, Metal Archives, MusicBrainz, Qobuz, SoundCloud, Spotify, and TIDAL + other useful features for <a href="https://aoty.org">aoty.org</a> contributors.
 
 </div>
 
 ### features
 
-- auto-fill new release info from Bandcamp, Deezer, Discogs, MusicBrainz, Qobuz, SoundCloud, Apple Music, Spotify, and TIDAL.
+- auto-fill new release info from Bandcamp, Deezer, Discogs, Metal Archives, MusicBrainz, Qobuz, SoundCloud, Apple Music, Spotify, and TIDAL.
 - automatic conversion of the cover format to the set standards
 - set cover from a direct link to the image
 
