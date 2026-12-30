@@ -7,7 +7,7 @@ import { processImage } from "../../images";
 const log = new Logger("bettercovers");
 
 export class BetterCovers {
-  constructor() {}
+  constructor() { }
 
   static init(): void {
     const observer = new MutationObserver(() => {
@@ -39,9 +39,14 @@ export class BetterCovers {
           </a>
           <span>better covers</span>
       </div>
-      <div class='wau ui row'>
-          <input type="text" id="wau-bettercovers-input" class="wau ui input" placeholder="Paste direct image URL or SoundCloud link..." style="width: calc(100% - 85px); display: inline-block;">
-          <button type="button" id="wau-bettercovers-button" class="wau ui button primary">Get</button>
+      <div class='wau ui column gap-8'>
+        <div class='wau ui row' id='wau-bettercovers-toolbox'>
+          <a id='wau-bettercovers-addNoCover' class='wau ui anchor'>Add "No Cover"</a>
+        </div>
+        <div class='wau ui row'>
+            <input type="text" id="wau-bettercovers-input" class="wau ui input" placeholder="Paste direct image URL or SoundCloud link...">
+            <button type="button" id="wau-bettercovers-button" class="wau ui button primary">Get</button>
+        </div>
       </div>
       <div id="wau-bettercovers-status" class="wau ui status"></div>
       <div id="wau-bettercovers-preview" style="display: none; margin-top: 10px;">
@@ -51,30 +56,20 @@ export class BetterCovers {
 
     container.insertBefore(wrapper, container.firstChild);
 
-    document
-      .getElementById("wau-bettercovers-button")!
-      .addEventListener("click", this.handle.bind(this));
-    document
-      .getElementById("wau-bettercovers-input")!
-      .addEventListener("keypress", (event: Event) => {
-        const keyEvent = event as KeyboardEvent;
-        if (keyEvent.key === "Enter") {
-          keyEvent.preventDefault();
-          this.handle();
-        }
-      });
-  }
+    $("#wau-bettercovers-button").on("click", this.handle.bind(this));
+    $("#wau-bettercovers-input").on("keypress", (event: Event) => {
+      const keyEvent = event as KeyboardEvent;
+      if (keyEvent.key === "Enter") {
+        keyEvent.preventDefault();
+        this.handle();
+      }
+    });
 
-  private static processSNDCND(url: string): string {
-    if (url.includes("sndcdn.com") && url.includes("-t")) {
-      const originalUrl = url.replace(
-        /-t\d+x\d+(\.[a-zA-Z]+)(\?.*)?$/,
-        "-original$1",
+    $("#wau-bettercovers-addNoCover").on("click", () => {
+      $("#wau-bettercovers-input").val(
+        "https://raw.githubusercontent.com/woidzero/waotyutil/master/assets/noCoverArt.png",
       );
-      log.debug("SoundCloud URL transformed:", originalUrl);
-      return originalUrl;
-    }
-    return url;
+    });
   }
 
   static async handle(): Promise<void> {
@@ -155,5 +150,17 @@ export class BetterCovers {
       status.error(error.message || "unknown error.");
       return;
     }
+  }
+
+  private static processSNDCND(url: string): string {
+    if (url.includes("sndcdn.com") && url.includes("-t")) {
+      const originalUrl = url.replace(
+        /-t\d+x\d+(\.[a-zA-Z]+)(\?.*)?$/,
+        "-original$1",
+      );
+      log.debug("SoundCloud URL transformed:", originalUrl);
+      return originalUrl;
+    }
+    return url;
   }
 }

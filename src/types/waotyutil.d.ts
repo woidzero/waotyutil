@@ -18,14 +18,19 @@ interface InputField extends BaseField {
 
 interface SliderField extends BaseField {
   type: "slider";
-  dataType: "percent" | "megabytes";
+  dataType: "percent" | "megabytes" | "number";
   value: number;
   min: number;
   max: number;
   step: number;
 }
 
-type ConfigField = InputField | SliderField;
+interface ToggleField extends BaseField {
+  type: "toggle";
+  value: boolean;
+}
+
+type ConfigField = InputField | SliderField | ToggleField;
 
 interface ConfigOption {
   name: string;

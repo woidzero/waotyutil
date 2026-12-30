@@ -31,10 +31,22 @@ function getUserScriptStorage(): UserScriptStorage | null {
 export class SettingsManager {
   private config: ConfigModel;
   private values: Record<string, any> = {};
+  private settingAliases = new Map<string, string>();
   private dialog: HTMLDialogElement | null = null;
 
   constructor(config: ConfigModel) {
     this.config = config;
+    for (const [moduleKey, mod] of Object.entries(config.modules)) {
+      for (const [optionKey, option] of Object.entries(mod.options)) {
+        for (const fieldKey of Object.keys(option.fields)) {
+          this.settingAliases.set(`${optionKey}.${fieldKey}`, fieldKey);
+          this.settingAliases.set(
+            `${moduleKey}.${optionKey}.${fieldKey}`,
+            fieldKey,
+          );
+        }
+      }
+    }
     this.load();
   }
 
@@ -128,7 +140,10 @@ export class SettingsManager {
   }
 
   public get<T = any>(key: string): T {
-    return this.values[key];
+    const resolvedKey = Object.hasOwn(this.values, key)
+      ? key
+      : this.settingAliases.get(key) ?? key;
+    return this.values[resolvedKey];
   }
 
   private formatDisplayValue(field: ConfigField, rawVal: any): string {
@@ -138,6 +153,7 @@ export class SettingsManager {
         return `${pct}%`;
       }
       if (field.dataType === "megabytes") return `${rawVal} MB`;
+      return String(rawVal);
     }
     if (field.type === "input" && field.dataType === "resolution")
       return `${rawVal}x${rawVal} px`;
@@ -166,15 +182,30 @@ export class SettingsManager {
 
     if (field.type === "slider") {
       inputType = "range";
+    } else if (field.type === "toggle") {
+      inputType = "checkbox";
     } else if (field.dataType === "number" || field.dataType === "resolution") {
       inputType = "number";
     } else if (field.dataType === "secret") {
       inputType = "password";
     }
 
-    const minAttr = field.min !== undefined ? `min="${field.min}"` : "";
-    const maxAttr = field.max !== undefined ? `max="${field.max}"` : "";
-    const stepAttr = field.step !== undefined ? `step="${field.step}"` : "";
+    const minAttr =
+      field.type !== "toggle" && field.min !== undefined
+        ? `min="${field.min}"`
+        : "";
+    const maxAttr =
+      field.type !== "toggle" && field.max !== undefined
+        ? `max="${field.max}"`
+        : "";
+    const stepAttr =
+      field.type !== "toggle" && field.step !== undefined
+        ? `step="${field.step}"`
+        : "";
+    const checkedAttr =
+      field.type === "toggle" && rawVal === true ? "checked" : "";
+    const inputClass =
+      field.type === "toggle" ? "wau ui toggle" : "wau ui input";
 
     return `
           <label>
@@ -185,7 +216,7 @@ export class SettingsManager {
                 </span>
                 <a href="${field.url}" class='wau ui info-circle' title="${this.escapeHtml(field.description)}"><i class='fa-solid fa-circle-info'></i></a>
               </div>
-              <input class="wau ui input" name="${key}" type="${inputType}" value="${this.escapeHtml(inputVal)}" ${minAttr} ${maxAttr} ${stepAttr}>
+              <input class="${inputClass}" name="${key}" type="${inputType}" value="${this.escapeHtml(inputVal)}" ${checkedAttr} ${minAttr} ${maxAttr} ${stepAttr}>
           </label>
         `;
   }
@@ -294,6 +325,13 @@ export class SettingsManager {
       const formData = new FormData(form);
 
       for (const [key, field] of Object.entries(fieldMap)) {
+        if (field.type === "toggle") {
+          const input = form.elements.namedItem(key);
+          this.values[key] =
+            input instanceof HTMLInputElement && input.checked;
+          continue;
+        }
+
         const raw = formData.get(key) as string;
 
         if (field.type === "slider") {
@@ -316,6 +354,7 @@ export class SettingsManager {
         );
         return;
       }
+      window.dispatchEvent(new Event("wau-settings-saved"));
       this.close();
     });
 
@@ -328,6 +367,11 @@ export class SettingsManager {
 
     this.dialog.addEventListener("click", (e) => {
       if (e.target === this.dialog) this.close();
+    });
+
+    this.dialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      this.close();
     });
   }
 
@@ -361,7 +405,7 @@ export class SettingsManager {
     button.setAttribute("aria-haspopup", "dialog");
     button.addEventListener("click", () => this.open());
 
-    let btxHome = document.querySelector<HTMLElement>("#btx-home-button");
+    let btxHome = document.querySelector<HTMLElement>("btx-ui");
 
     const addonsButtons = document.createElement("div");
     addonsButtons.className = "wau ui addons-buttons-wrapper";
@@ -369,18 +413,18 @@ export class SettingsManager {
     addonsButtons.prepend(button);
     document.body.append(addonsButtons);
 
-    const observer = new MutationObserver(() => {
-      if (!addonsButtons.isConnected) document.body.append(addonsButtons);
-      if (button.parentElement !== addonsButtons) addonsButtons.prepend(button);
+    // const observer = new MutationObserver(() => {
+    //   if (!addonsButtons.isConnected) document.body.append(addonsButtons);
+    //   if (button.parentElement !== addonsButtons) addonsButtons.prepend(button);
 
-      const currentBtxHome =
-        document.querySelector<HTMLElement>("#btx-home-button");
-      if (currentBtxHome) btxHome = currentBtxHome;
-      if (btxHome && btxHome.parentElement !== addonsButtons) {
-        addonsButtons.append(btxHome);
-      }
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+    //   const currentBtxHome =
+    //     document.querySelector<HTMLElement>("#btx-home-button");
+    //   if (currentBtxHome) btxHome = currentBtxHome;
+    //   if (btxHome && btxHome.parentElement !== addonsButtons) {
+    //     addonsButtons.append(btxHome);
+    //   }
+    // });
+    // observer.observe(document.body, { childList: true, subtree: true });
   }
 }
 

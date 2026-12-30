@@ -5,12 +5,15 @@ import {
     rm,
     writeFile,
 } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { context, transform } from "esbuild";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const outputDirectory = resolve(root, "dist");
+const devBuild = process.argv.includes("--dev") || process.argv.includes("-d");
+const outputDirectory = devBuild
+    ? resolve(root, "dist", "dev")
+    : resolve(root, "dist");
 const watching = process.argv.includes("--watch");
 
 const packageJson = JSON.parse(
@@ -31,9 +34,13 @@ const buildContext = await context({
     format: "iife",
     minify: true,
     target: "es2022",
+    alias: {
+        "@/styles": resolve(root, "styles"),
+        "@": resolve(root, "src"),
+    },
     write: false,
     define: {
-        VERSION: JSON.stringify(packageJson.version),
+        VERSION: JSON.stringify(packageJson.version + (devBuild ? " (dev branch)" : "")),
         LOADER_VERSION: JSON.stringify(packageJson.loaderVersion),
     },
     outfile: resolve(outputDirectory, "main.js"),
@@ -71,6 +78,13 @@ const buildContext = await context({
                             loader: "css",
                             minify: true,
                         });
+                        if (["reimagined"].includes(basename(args.path, ".css"))) {
+                            return {
+                                contents: `export default ${JSON.stringify(code)};`,
+                                loader: "js",
+                                watchFiles: [args.path],
+                            };
+                        }
 
                         return {
                             contents: `const style = document.createElement('style'); style.textContent = ${JSON.stringify(code)}; document.head.append(style);`,

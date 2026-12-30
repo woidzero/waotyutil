@@ -115,19 +115,23 @@ namespace Qobuz {
 
 namespace SoundCloud {
   interface Track {
+    id?: number;
     title?: string;
+    position?: number;
     trackNumber?: number;
     track_number?: number;
   }
 
+  interface Playlist {
+    id?: number;
+    secret_token?: string | null;
+    track_count?: number;
+    tracks?: Track[];
+  }
+
   interface Hydration {
     hydratable?: string;
-    data?: {
-      tracks?: Track[];
-      title?: string;
-      trackNumber?: number;
-      track_number?: number;
-    };
+    data?: Playlist & Track;
   }
 }
 

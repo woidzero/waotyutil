@@ -15,14 +15,19 @@ interface InputField extends BaseField {
 
 interface SliderField extends BaseField {
   type: "slider";
-  dataType: "percent" | "megabytes";
+  dataType: "percent" | "megabytes" | "number";
   value: number;
   min: number;
   max: number;
   step: number;
 }
 
-type ConfigField = InputField | SliderField;
+interface ToggleField extends BaseField {
+  type: "toggle";
+  value: boolean;
+}
+
+type ConfigField = InputField | SliderField | ToggleField;
 
 interface ConfigOption {
   name: string;
@@ -66,6 +71,99 @@ export const Config: ConfigModel = {
           },
         },
       },
+    },
+    appearance: {
+      name: "Appearance",
+      description: "Various improvements for website appearance.",
+      open: false,
+      options: {
+        reimagined: {
+          name: "Reimagined",
+          description: "",
+          fields: {
+            isEnabled: {
+              name: "Reimagined UI (experimental)",
+              description: "Toggle the Reimagined UI stylesheet. Experimental. Works only with BetterAOTY's 'Redesigned interface' feature.",
+              type: "toggle",
+              value: false,
+            },
+          },
+        },
+        snow: {
+          name: "Snow",
+          description: "Falling snow across the page.",
+          fields: {
+            snowEnabled: {
+              name: "Enable Snow",
+              description: "",
+              type: "toggle",
+              value: false,
+            },
+            snowSpeed: {
+              name: "Snow Speed",
+              description: "Snowfall speed multiplier.",
+              type: "slider",
+              dataType: "number",
+              value: 1,
+              min: 0.5,
+              max: 3,
+              step: 0.1,
+            },
+            snowAmount: {
+              name: "Snowflakes Amount",
+              description: "Number of snowflakes on screen.",
+              type: "slider",
+              dataType: "number",
+              value: 30,
+              min: 20,
+              max: 300,
+              step: 5,
+            },
+            snowSize: {
+              name: "Snowflakes Size",
+              description: "Snowflake size multiplier.",
+              type: "slider",
+              dataType: "number",
+              value: 1,
+              min: 0.5,
+              max: 2.5,
+              step: 0.1,
+            },
+          },
+        },
+        vibes: {
+          name: "Vibes",
+          description: "Apply visual effects based on album vibe tags.",
+          fields: {
+            vibesEnabled: {
+              name: "Enable vibe effects",
+              description: "Apply effects for supported album vibe tags.",
+              type: "toggle",
+              value: false,
+            },
+            vibesNoiseIntensity: {
+              name: "Noise intensity (%)",
+              description: "Opacity of the grain effect for the noisy tag.",
+              type: "slider",
+              dataType: "number",
+              value: 8,
+              min: 0,
+              max: 30,
+              step: 1,
+            },
+            vibesNoiseScale: {
+              name: "Grain size",
+              description: "Size of the repeating grain texture.",
+              type: "slider",
+              dataType: "number",
+              value: 180,
+              min: 80,
+              max: 320,
+              step: 20,
+            },
+          },
+        },
+      }
     },
     contributor: {
       name: "Contributor",
@@ -118,14 +216,6 @@ export const Config: ConfigModel = {
           name: "Discogs API",
           description: "Discogs API credentials.",
           fields: {
-            discogs_token: {
-              name: "API Token",
-              description: "Discogs API personal access token",
-              url: "https://www.discogs.com/settings/developers",
-              type: "input",
-              dataType: "secret",
-              value: null,
-            },
             discogs_consumer_key: {
               name: "Consumer Key",
               description: "Discogs application consumer key",
@@ -136,6 +226,14 @@ export const Config: ConfigModel = {
             discogs_consumer_secret: {
               name: "Consumer Secret",
               description: "Discogs application consumer secret",
+              type: "input",
+              dataType: "secret",
+              value: null,
+            },
+            discogs_token: {
+              name: "API Token",
+              description: "Discogs API personal access token",
+              url: "https://www.discogs.com/settings/developers",
               type: "input",
               dataType: "secret",
               value: null,

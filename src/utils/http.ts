@@ -8,7 +8,12 @@ interface GMResponse {
 
 function gmRequest(
   url: string,
-  options?: { headers?: Record<string, string>; responseType?: string },
+  options?: {
+    method?: "GET" | "POST";
+    headers?: Record<string, string>;
+    responseType?: string;
+    data?: string;
+  },
 ): Promise<GMResponse> {
   return new Promise((resolve, reject) => {
     const gmRequest = (window as any).GM_xmlhttpRequest;
@@ -17,7 +22,7 @@ function gmRequest(
       return reject(new Error("GM_xmlhttpRequest is not available."));
 
     gmRequest({
-      method: "GET",
+      method: options?.method || "GET",
       url: url,
       responseType: options?.responseType || "text",
       headers: {
@@ -25,6 +30,7 @@ function gmRequest(
           "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         ...(options?.headers || {}),
       },
+      ...(options?.data === undefined ? {} : { data: options.data }),
       onload: (response: GMResponse) => {
         if (response.status >= 200 && response.status < 300) {
           resolve(response);
@@ -43,7 +49,12 @@ function gmRequest(
 
 export async function gmFetch(
   url: string | URL,
-  options?: { headers?: Record<string, string>; responseType?: string },
+  options?: {
+    method?: "GET" | "POST";
+    headers?: Record<string, string>;
+    responseType?: string;
+    data?: string;
+  },
 ): Promise<any> {
   const response = await gmRequest(
     url instanceof URL ? url.href : url,
@@ -84,4 +95,30 @@ export function waitForRequestSlot(): Promise<void> {
     () => undefined,
   );
   return scheduled;
+}
+
+
+/**
+ * internal api fetch
+ */
+const HOST = "https://www.albumoftheyear.org/"
+
+export async function apiFetch(
+  endpoint: string,
+  method: "GET" | "POST" = "GET",
+  params?: Record<string, string>,
+): Promise<any> {
+  const url = new URL(endpoint, HOST);
+  if (method === "GET") {
+    for (const [key, value] of Object.entries(params ?? {})) {
+      url.searchParams.set(key, value);
+    }
+    return gmFetch(url, { method });
+  }
+
+  return gmFetch(url, {
+    method,
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    data: new URLSearchParams(params ?? {}).toString(),
+  });
 }
