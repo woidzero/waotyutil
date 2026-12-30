@@ -22,8 +22,6 @@ const packageJson = JSON.parse(
 
 if (typeof packageJson.version !== "string" || packageJson.version.length === 0)
     throw new Error("package.json must define a non-empty version.");
-if (typeof packageJson.loaderVersion !== "string" || packageJson.loaderVersion.length === 0)
-    throw new Error("package.json must define a non-empty loader version.");
 
 
 await mkdir(outputDirectory, { recursive: true });
@@ -41,7 +39,6 @@ const buildContext = await context({
     write: false,
     define: {
         VERSION: JSON.stringify(packageJson.version + (devBuild ? " (dev branch)" : "")),
-        LOADER_VERSION: JSON.stringify(packageJson.loaderVersion),
     },
     outfile: resolve(outputDirectory, "main.js"),
     plugins: [

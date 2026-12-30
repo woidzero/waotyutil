@@ -22,6 +22,7 @@ const userscriptHeader = `// ==UserScript==
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
 // @grant        GM_setValue
+// @grant        GM_info
 // @grant        unsafeWindow
 // @homepageURL  ${packageJson.homepage}
 // @updateURL    ${packageJson.updateUrl}

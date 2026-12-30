@@ -1,5 +1,8 @@
 declare const VERSION: string;
-declare const LOADER_VERSION: string;
+
+interface Window {
+  __WAOTYUTIL_LOADER_VERSION__?: string;
+}
 
 interface BaseField {
   name: string;
