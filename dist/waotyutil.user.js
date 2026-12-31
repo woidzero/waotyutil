@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         waotyutil
 // @namespace    woid.im
-// @version      2.0.2
+// @version      2.1.0
 // @description  Quick add new release from Apple Music, SoundCloud, Spotify, and Bandcamp + other useful features for website contributors.
 // @author       woidzero
 // @match        https://*.albumoftheyear.org/*
@@ -65,47 +65,54 @@
       return;
     }
 
-    GM_xmlhttpRequest({
-      method: "GET",
-      url: SCRIPT_URL,
-      onload: (response) => {
-        if (response.status < 200 || response.status >= 300) {
-          console.error(
-            "[waotyutil] failed to fetch script:",
-            response.status,
-            response.statusText,
-          );
-          return;
-        }
-
-        if (!response.responseText) {
-          console.error("[waotyutil] fetched script is empty:", SCRIPT_URL);
-          return;
-        }
-
-        const blobUrl = unsafeWindow.URL.createObjectURL(
-          new Blob([response.responseText], { type: "text/javascript" }),
-        );
-        const script = document.createElement("script");
-        script.src = blobUrl;
-
-        const revokeBlobUrl = () =>
-          unsafeWindow.URL.revokeObjectURL(blobUrl);
-        script.addEventListener("load", revokeBlobUrl, { once: true });
-        script.addEventListener(
-          "error",
-          () => {
-            revokeBlobUrl();
+    function fetchAndExecute(url, label) {
+      GM_xmlhttpRequest({
+        method: "GET",
+        url,
+        onload: (response) => {
+          if (response.status < 200 || response.status >= 300) {
             console.error(
-              "[waotyutil] failed to execute fetched script; the page may block blob scripts",
+              `[waotyutil] failed to fetch ${label}:`,
+              response.status,
+              response.statusText,
             );
-          },
-          { once: true },
-        );
-        head.appendChild(script);
-      },
-      onerror: (error) =>
-        console.error("[waotyutil] failed to fetch script:", error),
-    });
+            return;
+          }
+
+          if (!response.responseText) {
+            console.error(`[waotyutil] fetched ${label} is empty:`, url);
+            return;
+          }
+
+          const blobUrl = unsafeWindow.URL.createObjectURL(
+            new Blob([response.responseText], { type: "text/javascript" }),
+          );
+          const script = document.createElement("script");
+          script.src = blobUrl;
+          script.addEventListener(
+            "load",
+            () => {
+              unsafeWindow.URL.revokeObjectURL(blobUrl);
+            },
+            { once: true },
+          );
+          script.addEventListener(
+            "error",
+            () => {
+              unsafeWindow.URL.revokeObjectURL(blobUrl);
+              console.error(
+                `[waotyutil] failed to execute ${label}; the page may block blob scripts`,
+              );
+            },
+            { once: true },
+          );
+          head.appendChild(script);
+        },
+        onerror: (error) =>
+          console.error(`[waotyutil] failed to fetch ${label}:`, error),
+      });
+    }
+
+    fetchAndExecute(SCRIPT_URL, "main script");
   });
 })();

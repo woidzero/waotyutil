@@ -1,7 +1,7 @@
 {
   "name": "waotyutil",
-  "version": "1.2.6",
-  "loaderVersion": "2.0.2",
+  "version": "1.3.0",
+  "loaderVersion": "2.1.0",
   "description": "Quick add new release from Apple Music, SoundCloud, Spotify, and Bandcamp + other useful features for website contributors.",
   "author": "woidzero",
   "private": true,
@@ -20,7 +20,8 @@
     "esbuild": "^0.28.2",
     "typescript": "^7.1.2",
     "@types/greasemonkey": "^4.0.7",
-    "@types/jquery": "^4.0.1"
+    "@types/jquery": "^4.0.1",
+    "preact": "^10.27.2"
   },
   "updateUrl": "https://github.com/woidzero/waotyutil/raw/refs/heads/master/dist/waotyutil.user.js",
   "downloadUrl": "https://github.com/woidzero/waotyutil/raw/refs/heads/master/dist/waotyutil.user.js",
